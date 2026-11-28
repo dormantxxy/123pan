@@ -12,6 +12,7 @@ local.properties
 
 # 本地测试临时目录（token、抓包、下载样本）
 测试/
+测试证据/
 *.log
 
 # 源码备份文件（历史遗留的 .bak / .bak2 …）
