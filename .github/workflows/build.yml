@@ -54,7 +54,7 @@ jobs:
           BUILD_TOOLS: ${{ env.ANDROID_SDK_ROOT }}/build-tools/34.0.0
           ANDROID_JAR: ${{ env.ANDROID_SDK_ROOT }}/platforms/android-34/android.jar
           R8_JAR: ${{ github.workspace }}/r8.jar
-          KEYSTORE: ${{ github.workspace }}/PanNative.keystore
+          KEYSTORE: ${{ github.workspace }}/pan.keystore
           KEYSTORE_PASS: '123456'
           KEYSTORE_ALIAS: pan
           VERSION_CODE: ${{ env.VERSION_CODE }}
