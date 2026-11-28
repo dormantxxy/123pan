@@ -43,7 +43,7 @@ jobs:
 
       # versionCode 必须大于设备上已装的（当前 755），否则 pm install 会拒绝升级
       - name: 计算版本号
-        run: echo "VERSION_CODE=$(( 755 + github.run_number ))" >> $GITHUB_ENV
+        run: echo "VERSION_CODE=$(( 755 + ${{ github.run_number }} ))" >> $GITHUB_ENV
 
       - name: 构建 APK
         env:
