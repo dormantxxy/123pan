@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # 运行器自带 Android SDK，不用 setup-android（它装 'tools' 包会 404）
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -17,15 +20,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: 安装 Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 安装 build-tools 与 platform
+      - name: 准备 Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          echo "android.jar: $(ls $ANDROID_SDK_ROOT/platforms/android-34/android.jar)"
-          echo "aapt2:       $(ls $ANDROID_SDK_ROOT/build-tools/34.0.0/aapt2)"
+          SDKMAN=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager
+          [ -x "$SDKMAN" ] || SDKMAN=$(ls -d $ANDROID_SDK_ROOT/cmdline-tools/*/bin/sdkmanager | head -1)
+          echo "sdkmanager: $SDKMAN"
+          yes | "$SDKMAN" --licenses > /dev/null 2>&1 || true
+          "$SDKMAN" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          ls "$ANDROID_SDK_ROOT/platforms/android-34/android.jar"
+          ls "$ANDROID_SDK_ROOT/build-tools/34.0.0/aapt2"
 
       - name: 下载 Kotlin 编译器
         run: |
