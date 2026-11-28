@@ -1,0 +1,49 @@
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/activity.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/annotation-experimental.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/annotation-jvm.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/appcompat-resources.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/appcompat.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/autofill.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/collection.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/concurrent-futures.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/core-common.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/core-ktx.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/core-runtime.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/core.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/cursoradapter.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/customview.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/drawerlayout.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/emoji2-views-helper.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/emoji2.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/fragment.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/interpolator.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/jetbrains-annotations.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/kotlin-stdlib.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/kotlinx-coroutines-android.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/kotlinx-coroutines-core.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/lifecycle-common.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/lifecycle-livedata-core.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/lifecycle-runtime.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/lifecycle-viewmodel-savedstate.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/lifecycle-viewmodel.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/liquidglass.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/loader.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/poolingcontainer.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/recyclerview.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/savedstate.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/swiperefreshlayout.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/tracing.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/vectordrawable-animated.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/vectordrawable.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/versionedparcelable.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/viewpager.jar
+/data/user/0/cn.chengnm.mobicode/files/panproj/deps/jars/viewpager2.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/jxl-2.6.12.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/guava-33.0.0-android.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-common.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-datasource.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-decoder.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-exoplayer.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-extractor.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-database.jar
+/storage/emulated/0/MobiCode Studio/Projects/PanNative/deps/jars/media3-container.jar

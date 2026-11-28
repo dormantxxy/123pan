@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="miuix_radius_small">8dp</dimen>
+    <dimen name="miuix_radius_medium">12dp</dimen>
+    <dimen name="miuix_radius_large">16dp</dimen>
+    <dimen name="miuix_radius_xlarge">20dp</dimen>
+    <dimen name="miuix_radius_card">16dp</dimen>
+    <dimen name="miuix_radius_pill">999dp</dimen>
+
+    <dimen name="miuix_text_display">34sp</dimen>
+    <dimen name="miuix_text_title1">22sp</dimen>
+    <dimen name="miuix_text_title2">17sp</dimen>
+    <dimen name="miuix_text_body">15sp</dimen>
+    <dimen name="miuix_text_caption">13sp</dimen>
+    <dimen name="miuix_text_tiny">11sp</dimen>
+
+    <dimen name="miuix_page_margin">16dp</dimen>
+    <dimen name="miuix_card_padding">16dp</dimen>
+    <dimen name="miuix_list_item_height">56dp</dimen>
+    <dimen name="miuix_list_icon">24dp</dimen>
+    <dimen name="miuix_tabbar_height">62dp</dimen>
+</resources>

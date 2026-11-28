@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MiuixTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/miuix_primary</item>
+        <item name="colorPrimaryDark">@color/miuix_primary</item>
+        <item name="colorAccent">@color/miuix_primary</item>
+        <item name="android:windowBackground">@color/miuix_bg</item>
+        <item name="android:textColorPrimary">@color/miuix_text</item>
+        <item name="android:textColorSecondary">@color/miuix_text_secondary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- MiuiX 文字样式 -->
+    <style name="Miuix_Text_Title1">
+        <item name="android:textSize">@dimen/miuix_text_title1</item>
+        <item name="android:textColor">@color/miuix_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Miuix_Text_Title2">
+        <item name="android:textSize">@dimen/miuix_text_title2</item>
+        <item name="android:textColor">@color/miuix_text</item>
+    </style>
+    <style name="Miuix_Text_Body">
+        <item name="android:textSize">@dimen/miuix_text_body</item>
+        <item name="android:textColor">@color/miuix_text</item>
+    </style>
+    <style name="Miuix_Text_Caption">
+        <item name="android:textSize">@dimen/miuix_text_caption</item>
+        <item name="android:textColor">@color/miuix_text_secondary</item>
+    </style>
+
+    <!-- MiuiX 卡片 -->
+    <style name="Miuix_Card">
+        <item name="android:background">@drawable/miuix_card_bg</item>
+        <item name="android:padding">@dimen/miuix_card_padding</item>
+    </style>
+
+    <!-- MiuiX 列表项 -->
+    <style name="Miuix_ListItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/miuix_list_item_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingLeft">@dimen/miuix_page_margin</item>
+        <item name="android:paddingRight">@dimen/miuix_page_margin</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+</resources>

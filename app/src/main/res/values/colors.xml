@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MiuiX 主色 -->
+    <color name="miuix_primary">#FF3482FF</color>
+    <color name="miuix_primary_pressed">#FF2A6BD8</color>
+    <color name="miuix_primary_disabled">#663482FF</color>
+    <!-- 背景 -->
+    <color name="miuix_bg">#FFF7F7F7</color>
+    <color name="miuix_surface">#FFFFFFFF</color>
+    <color name="miuix_surface_pressed">#FFF0F0F0</color>
+    <color name="miuix_card">#FFFFFFFF</color>
+    <!-- 文字 -->
+    <color name="miuix_text">#FF191919</color>
+    <color name="miuix_text_secondary">#FF666666</color>
+    <color name="miuix_text_tertiary">#FF999999</color>
+    <color name="miuix_text_disabled">#FFB2B2B2</color>
+    <!-- 分隔线 -->
+    <color name="miuix_divider">#14000000</color>
+    <color name="miuix_ripple">#0A000000</color>
+    <!-- 状态色 -->
+    <color name="miuix_error">#FFE5484D</color>
+    <color name="miuix_success">#FF27AE60</color>
+    <color name="miuix_warning">#FFF0A030</color>
+</resources>

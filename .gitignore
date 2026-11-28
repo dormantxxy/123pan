@@ -1,0 +1,27 @@
+# 构建中间产物 / 输出
+build/
+app/build/
+.gradle/
+local.properties
+
+# 编辑器 / 工具链缓存
+.mobicode/
+.tools/
+*.iml
+.idea/
+
+# 本地测试临时目录（token、抓包、下载样本）
+测试/
+*.log
+
+# 源码备份文件（历史遗留的 .bak / .bak2 …）
+*.bak
+*.bak[0-9]*
+*.bak-*
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 依赖下载缓存（deps/jars 已含成品）
+deps/cache/

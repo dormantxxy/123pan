@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.pan.mobile"
+    android:versionCode="15"
+    android:versionName="2.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_CLIPBOARD" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <application
+        android:label="123云盘"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/MiuixTheme"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="true">
+        <provider
+            android:name="com.pan.mobile.PanProvider"
+            android:authorities="com.pan.mobile.pan"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <activity
+            android:name="com.pan.mobile.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- 123 官方分享 https 链接（/s/ 路径） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.123pan.com" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="www.123pan.cn" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="123pan.com" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="123pan.cn" android:pathPrefix="/s/" />
+            </intent-filter>
+
+            <!-- 123 新版分享域名（路径任意：/123pan/、/s/…）。必须独立 filter：
+                 同一 filter 里若出现 pathPrefix，则路径必须命中，/123pan/ 会被漏掉 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="share.123pan.cn" />
+                <data android:scheme="https" android:host="*.share.123pan.cn" />
+                <data android:scheme="https" android:host="mshare.123pan.cn" />
+                <data android:scheme="https" android:host="mshare.123pan.com" />
+                <data android:scheme="https" android:host="yun.123pan.cn" />
+                <data android:scheme="https" android:host="yun.123pan.com" />
+            </intent-filter>
+
+            <!-- 123 专属 scheme -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="123pan" />
+            </intent-filter>
+
+            <!-- 友盟 U-Link（网页「APP查看」按钮）深链：pan://umeng.com/share/list?shareKey=xxx&sharePwd=xxx -->
+            <intent-filter android:priority="100">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pan" android:host="umeng.com" />
+            </intent-filter>
+
+            <!-- 跨盘：夸克 / UC / 天翼 https 分享链接 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pan.quark.cn" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="myquark.cn" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="drive.uc.cn" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="fast.uc.cn" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="cloud.189.cn" android:pathPrefix="/t/" />
+            </intent-filter>
+
+            <!-- 移动云盘：网页「打开App」唤端 scheme（官方注册 mcloud:// 与 hecaiyun://launch） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mcloud" />
+                <data android:scheme="hecaiyun" />
+            </intent-filter>
+
+            <!-- 移动云盘：网页/短链分享页 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="yun.139.com" />
+                <data android:scheme="https" android:host="caiyun.139.com" />
+                <data android:scheme="https" android:host="l.yun.139.com" />
+                <data android:scheme="https" android:host="c.139.com" />
+                <data android:scheme="http" android:host="yun.139.com" />
+                <data android:scheme="http" android:host="caiyun.139.com" />
+                <data android:scheme="http" android:host="l.yun.139.com" />
+                <data android:scheme="http" android:host="c.139.com" />
+            </intent-filter>
+
+            <!-- 天翼云盘：网页分享页（官方 App 只注册了 cloud189 scheme，无 https App Link） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cloud.189.cn" />
+                <data android:scheme="http" android:host="cloud.189.cn" />
+                <data android:scheme="https" android:host="h5.cloud.189.cn" />
+            </intent-filter>
+
+            <!-- 百度网盘：官方 App 注册的 scheme（baiduyun / bdnetdisk） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="baiduyun" />
+                <data android:scheme="bdnetdisk" />
+            </intent-filter>
+            <!-- 百度网盘：网页分享页 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="pan.baidu.com" />
+                <data android:scheme="http" android:host="pan.baidu.com" />
+                <data android:scheme="https" android:host="yun.baidu.com" />
+                <data android:scheme="https" android:host="eyun.baidu.com" />
+            </intent-filter>
+
+            <!-- 夸克 App 专属 scheme -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="quark" />
+                <data android:scheme="qkcloudlink" />
+            </intent-filter>
+            <!-- UC App 专属 scheme -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="uclink" />
+                <data android:scheme="uclink2" />
+                <data android:scheme="ucweb" />
+                <data android:scheme="ucpro" />
+                <data android:scheme="ucdrive" />
+            </intent-filter>
+            <!-- 天翼 App 专属 scheme -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cloud189" />
+            </intent-filter>
+
+            <!-- 网页/其他App「分享 → 123云盘」 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+        <!-- 外部文件打开：xls/xlsx/txt/html/docx/pptx/pdf/音频/视频 -->
+        <activity
+            android:name="com.pan.mobile.ExternalOpenActivity"
+            android:exported="true"
+            android:theme="@style/MiuixTheme"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="application/pdf" />
+                <data android:scheme="file" android:mimeType="application/pdf" />
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel" />
+                <data android:scheme="file" android:mimeType="application/vnd.ms-excel" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:scheme="content" android:mimeType="text/plain" />
+                <data android:scheme="file" android:mimeType="text/plain" />
+                <data android:scheme="content" android:mimeType="text/html" />
+                <data android:scheme="file" android:mimeType="text/html" />
+                <data android:scheme="content" android:mimeType="text/*" />
+                <data android:scheme="file" android:mimeType="text/*" />
+                <data android:scheme="content" android:mimeType="application/javascript" />
+                <data android:scheme="file" android:mimeType="application/javascript" />
+                <data android:scheme="content" android:mimeType="application/json" />
+                <data android:scheme="file" android:mimeType="application/json" />
+                <data android:scheme="content" android:mimeType="application/xml" />
+                <data android:scheme="file" android:mimeType="application/xml" />
+                <data android:scheme="content" android:mimeType="application/msword" />
+                <data android:scheme="file" android:mimeType="application/msword" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:scheme="content" android:mimeType="application/vnd.ms-powerpoint" />
+                <data android:scheme="file" android:mimeType="application/vnd.ms-powerpoint" />
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:scheme="file" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:scheme="content" android:mimeType="audio/*" />
+                <data android:scheme="file" android:mimeType="audio/*" />
+                <data android:scheme="content" android:mimeType="video/*" />
+                <data android:scheme="file" android:mimeType="video/*" />
+                <data android:scheme="content" android:mimeType="image/*" />
+                <data android:scheme="file" android:mimeType="image/*" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="file" android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" android:pathPattern=".*\\.xls" />
+                <data android:scheme="file" android:pathPattern=".*\\.xlsx" />
+                <data android:scheme="file" android:pathPattern=".*\\.txt" />
+                <data android:scheme="file" android:pathPattern=".*\\.html" />
+                <data android:scheme="file" android:pathPattern=".*\\.htm" />
+                <data android:scheme="file" android:pathPattern=".*\\.docx" />
+                <data android:scheme="file" android:pathPattern=".*\\.pptx" />
+                <data android:scheme="file" android:pathPattern=".*\\.pdf" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.pan.mobile.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.IconForgeActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoTitleBar" />
+        <!-- 预览（移植自旧工程的原生实现） -->
+        <activity
+            android:name="com.pan.mobile.ImagePreviewActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.VideoPreviewActivity"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/MiuixTheme"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.TextPreviewActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoTitleBar"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.AudioPreviewActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.PdfPreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.OfficePreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity
+            android:name="com.pan.mobile.XlsxPreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <!-- 二级页（对应原版 page-cover） -->
+        <activity android:name="com.pan.mobile.ui.RecycleActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.SharesActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.ReceiveActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.CrossPanActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- 跳盘：一键获取授权（移动云盘 Authorization / 天翼 Cookie；可见、用户手动触发） -->
+        <activity android:name="com.pan.mobile.ui.AuthCaptureActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.DlinkActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.SettingsActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.LogoffActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.NoticeActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.DeviceActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.FilePickerActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.MainDeviceActivity" android:exported="false" />
+        <activity
+            android:name="com.pan.mobile.ui.ZipPreviewActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection" />
+        <activity android:name="com.pan.mobile.ui.VipActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.ProfileActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.HistoryActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.AppealActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.AnnounceActivity" android:exported="false" />
+        <activity android:name="com.pan.mobile.ui.ChangePhoneActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.ChangeMailActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.pan.mobile.ui.ChangePwdActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name="com.pan.mobile.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>
