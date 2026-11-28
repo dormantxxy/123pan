@@ -60,15 +60,20 @@ jobs:
           VERSION_CODE: ${{ env.VERSION_CODE }}
         run: bash build.sh
 
+      # 签名必须与 123pan-mobile-app 一致，否则装不上（签名不符会 INSTALL_FAILED_UPDATE_INCOMPATIBLE）
       - name: 校验签名者证书
         run: |
           BT=$ANDROID_SDK_ROOT/build-tools/34.0.0
-          echo "=== 本次构建 ==="
-          "$BT/apksigner" verify --print-certs build/*.apk | grep -i "SHA-256 digest" | head -2
-          echo "=== 参照：123pan-mobile-app 的正式发布包 ==="
-          curl -sSL -o ref.apk "$(curl -s https://api.github.com/repos/dormantxxy/123pan-mobile-app/releases/latest \
-            | python3 -c "import json,sys;print(json.load(sys.stdin)['assets'][0]['browser_download_url'])")"
-          "$BT/apksigner" verify --print-certs ref.apk | grep -i "SHA-256 digest" | head -2
+          GOT=$("$BT/apksigner" verify --print-certs build/*.apk \
+                | grep -i "Signer #1 certificate SHA-256 digest" | head -1 | awk '{print $NF}')
+          WANT=97f30962d74b1a52a343623590d7f6970b2df273ed41e46abe7c0d79e8a8b6d5
+          echo "got : $GOT"
+          echo "want: $WANT"
+          if [ "$GOT" != "$WANT" ]; then
+            echo "::error::签名证书不匹配，装到已有安装上会失败"
+            exit 1
+          fi
+          echo "签名一致 ✅"
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4
