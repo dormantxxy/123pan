@@ -22,27 +22,56 @@ jobs:
           yes | "$SDKMAN" --licenses > /dev/null 2>&1 || true
           "$SDKMAN" --install "platforms;android-34" > /dev/null
 
-      - name: 下载编译器两种变体 + 两种插件
+      - name: 下载依赖
         run: |
           M=https://repo1.maven.org/maven2/org/jetbrains/kotlin
           curl -sSL -o kc-emb.jar  $M/kotlin-compiler-embeddable/2.0.21/kotlin-compiler-embeddable-2.0.21.jar
+          curl -sSL -o stdlib.jar  $M/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.jar
+          curl -sSL -o reflect.jar $M/kotlin-reflect/2.0.21/kotlin-reflect-2.0.21.jar || true
           curl -sSL -o cp-emb.jar  $M/kotlin-compose-compiler-plugin-embeddable/2.0.21/kotlin-compose-compiler-plugin-embeddable-2.0.21.jar
-          curl -sSL -o cp-plain.jar $M/kotlin-compose-compiler-plugin/2.0.21/kotlin-compose-compiler-plugin-2.0.21.jar || echo "plain plugin 不存在"
-          ls -l kc-emb.jar cp-emb.jar cp-plain.jar 2>/dev/null
+          curl -sSL -o cp-plain.jar $M/kotlin-compose-compiler-plugin/2.0.21/kotlin-compose-compiler-plugin-2.0.21.jar
+          # compose 运行时
+          G=https://dl.google.com/dl/android/maven2
+          for m in runtime/runtime ui/ui foundation/foundation; do
+            n=$(basename $(dirname $m))-$(basename $m)
+            curl -sSL -o "$n.aar" "$G/androidx/compose/$m/1.7.6/$(basename $m)-1.7.6.aar"
+            unzip -o -q "$n.aar" classes.jar -d "x-$n" && mv "x-$n/classes.jar" "$n.jar"
+          done
+          ls -l *.jar
 
-      - name: 四种组合都试一遍
+      - name: 真·@Composable 编译实验
         run: |
-          mkdir -p p/src p/o1 p/o2
-          echo 'fun hello(): Int = 42' > p/src/T.kt
-          AJ=$ANDROID_SDK_ROOT/platforms/android-34/android.jar
-          try() {
-            echo "=== $1 ==="
-            java -cp "$2" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
-              -no-stdlib -nowarn -jvm-target 11 -Xplugin="$3" \
-              -classpath "$AJ" -d "$4" p/src/T.kt 2>&1 | head -8
-            echo "--- exit=$? classes=$(find $4 -name '*.class' 2>/dev/null | wc -l)"
+          mkdir -p p/src p/out
+          cat > p/src/T.kt <<'KT'
+          import androidx.compose.runtime.Composable
+          import androidx.compose.runtime.getValue
+          import androidx.compose.runtime.mutableIntStateOf
+          import androidx.compose.runtime.remember
+          import androidx.compose.runtime.setValue
+          import androidx.compose.foundation.layout.Column
+          import androidx.compose.material3.Text
+
+          @Composable
+          fun Counter() {
+              var n by remember { mutableIntStateOf(0) }
+              Column { Text("count=$n") }
           }
-          try "A) embeddable编译器 + embeddable插件" kc-emb.jar cp-emb.jar p/o1
-          if [ -s cp-plain.jar ]; then
-            try "B) embeddable编译器 + plain插件" kc-emb.jar cp-plain.jar p/o2
-          fi
+          KT
+          AJ=$ANDROID_SDK_ROOT/platforms/android-34/android.jar
+          CR=$(ls runtime-runtime.jar ui-ui.jar foundation-foundation.jar 2>/dev/null | tr '\n' ':')
+          CP="$AJ:stdlib.jar:$CR"
+          echo "CP=$CP"
+          for PLUGIN in cp-emb.jar cp-plain.jar; do
+            echo "=== 用 $PLUGIN ==="
+            rm -rf p/out; mkdir -p p/out
+            java -cp "kc-emb.jar:stdlib.jar:reflect.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+              -no-stdlib -nowarn -jvm-target 11 \
+              -Xplugin="$PLUGIN" \
+              -classpath "$CP" -d p/out p/src/T.kt 2>&1 | head -10
+            N=$(find p/out -name '*.class' 2>/dev/null | wc -l)
+            echo "--- classes=$N"
+            if [ "$N" -gt 0 ]; then
+              echo "--- 检查 Composer 字节码（Compose 插件生效的标志）"
+              javap -p -c p/out/TKt.class 2>/dev/null | grep -c "Composer"
+            fi
+          done
