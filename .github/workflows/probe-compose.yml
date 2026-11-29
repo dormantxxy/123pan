@@ -22,24 +22,24 @@ jobs:
           yes | "$SDKMAN" --licenses > /dev/null 2>&1 || true
           "$SDKMAN" --install "platforms;android-34" > /dev/null
 
-      - name: 下载依赖
+      # 关键：发行版 kotlin-compiler.jar 配「非 embeddable」插件；
+      #      kotlin-compiler-embeddable 配「embeddable」插件。上次配错了对。
+      - name: 下载
         run: |
+          curl -sSL -o kotlinc.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q kotlinc.zip
           M=https://repo1.maven.org/maven2/org/jetbrains/kotlin
-          curl -sSL -o kc-emb.jar  $M/kotlin-compiler-embeddable/2.0.21/kotlin-compiler-embeddable-2.0.21.jar
-          curl -sSL -o stdlib.jar  $M/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.jar
-          curl -sSL -o reflect.jar $M/kotlin-reflect/2.0.21/kotlin-reflect-2.0.21.jar || true
-          curl -sSL -o cp-emb.jar  $M/kotlin-compose-compiler-plugin-embeddable/2.0.21/kotlin-compose-compiler-plugin-embeddable-2.0.21.jar
           curl -sSL -o cp-plain.jar $M/kotlin-compose-compiler-plugin/2.0.21/kotlin-compose-compiler-plugin-2.0.21.jar
-          # compose 运行时
-          G=https://dl.google.com/dl/android/maven2
-          for m in runtime/runtime ui/ui foundation/foundation; do
-            n=$(basename $(dirname $m))-$(basename $m)
-            curl -sSL -o "$n.aar" "$G/androidx/compose/$m/1.7.6/$(basename $m)-1.7.6.aar"
-            unzip -o -q "$n.aar" classes.jar -d "x-$n" && mv "x-$n/classes.jar" "$n.jar"
-          done
-          ls -l *.jar
+          G=https://dl.google.com/dl/android/maven2/androidx/compose
+          set -x
+          curl -sSL -o rt.aar  "$G/runtime/runtime-android/1.7.6/runtime-android-1.7.6.aar"
+          curl -sSL -o ui.aar  "$G/ui/ui-android/1.7.6/ui-android-1.7.6.aar"
+          set +x
+          ls -l rt.aar ui.aar cp-plain.jar
+          for f in rt ui; do unzip -o -q $f.aar classes.jar -d x$f && mv x$f/classes.jar $f.jar; done
+          ls -l *.jar | head
 
-      - name: 真·@Composable 编译实验
+      - name: 编译 @Composable
         run: |
           mkdir -p p/src p/out
           cat > p/src/T.kt <<'KT'
@@ -48,30 +48,19 @@ jobs:
           import androidx.compose.runtime.mutableIntStateOf
           import androidx.compose.runtime.remember
           import androidx.compose.runtime.setValue
-          import androidx.compose.foundation.layout.Column
-          import androidx.compose.material3.Text
 
           @Composable
-          fun Counter() {
+          fun Counter(): Int {
               var n by remember { mutableIntStateOf(0) }
-              Column { Text("count=$n") }
+              return n
           }
           KT
           AJ=$ANDROID_SDK_ROOT/platforms/android-34/android.jar
-          CR=$(ls runtime-runtime.jar ui-ui.jar foundation-foundation.jar 2>/dev/null | tr '\n' ':')
-          CP="$AJ:stdlib.jar:$CR"
-          echo "CP=$CP"
-          for PLUGIN in cp-emb.jar cp-plain.jar; do
-            echo "=== 用 $PLUGIN ==="
-            rm -rf p/out; mkdir -p p/out
-            java -cp "kc-emb.jar:stdlib.jar:reflect.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
-              -no-stdlib -nowarn -jvm-target 11 \
-              -Xplugin="$PLUGIN" \
-              -classpath "$CP" -d p/out p/src/T.kt 2>&1 | head -10
-            N=$(find p/out -name '*.class' 2>/dev/null | wc -l)
-            echo "--- classes=$N"
-            if [ "$N" -gt 0 ]; then
-              echo "--- 检查 Composer 字节码（Compose 插件生效的标志）"
-              javap -p -c p/out/TKt.class 2>/dev/null | grep -c "Composer"
-            fi
-          done
+          java -cp "kotlinc/lib/kotlin-compiler.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+            -no-stdlib -nowarn -jvm-target 11 \
+            -Xplugin=cp-plain.jar \
+            -classpath "$AJ:rt.jar:ui.jar:kotlinc/lib/kotlin-stdlib.jar" \
+            -d p/out p/src/T.kt 2>&1 | head -20
+          echo "--- classes=$(find p/out -name '*.class' | wc -l)"
+          echo "--- Composer 字节码出现次数（>0 即插件真正生效）："
+          javap -p -c p/out/TKt.class 2>/dev/null | grep -c "Composer"
