@@ -22,30 +22,27 @@ jobs:
           yes | "$SDKMAN" --licenses > /dev/null 2>&1 || true
           "$SDKMAN" --install "platforms;android-34" > /dev/null
 
-      - name: 下载 kotlinc + compose 插件
+      - name: 下载编译器两种变体 + 两种插件
         run: |
-          curl -sSL -o kotlinc.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
-          unzip -q kotlinc.zip
-          curl -sSL -o compose-plugin.jar https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/2.0.21/kotlin-compose-compiler-plugin-embeddable-2.0.21.jar
-          ls -l compose-plugin.jar
+          M=https://repo1.maven.org/maven2/org/jetbrains/kotlin
+          curl -sSL -o kc-emb.jar  $M/kotlin-compiler-embeddable/2.0.21/kotlin-compiler-embeddable-2.0.21.jar
+          curl -sSL -o cp-emb.jar  $M/kotlin-compose-compiler-plugin-embeddable/2.0.21/kotlin-compose-compiler-plugin-embeddable-2.0.21.jar
+          curl -sSL -o cp-plain.jar $M/kotlin-compose-compiler-plugin/2.0.21/kotlin-compose-compiler-plugin-2.0.21.jar || echo "plain plugin 不存在"
+          ls -l kc-emb.jar cp-emb.jar cp-plain.jar 2>/dev/null
 
-      # 关键问题：手写 kotlinc 能不能挂上 Compose 编译器插件？
-      # 用一个不含 @Composable 的普通文件测：插件能加载就编译通过；
-      # 插件加载失败 kotlinc 会报 "unable to load plugin" / ClassNotFound。
-      - name: 测试插件能否加载
+      - name: 四种组合都试一遍
         run: |
-          mkdir -p probe/src probe/out
-          echo 'fun hello(): Int = 42' > probe/src/T.kt
+          mkdir -p p/src p/o1 p/o2
+          echo 'fun hello(): Int = 42' > p/src/T.kt
           AJ=$ANDROID_SDK_ROOT/platforms/android-34/android.jar
-          echo "=== A) 不带插件 ==="
-          java -cp "kotlinc/lib/kotlin-compiler.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
-            -no-stdlib -nowarn -jvm-target 11 -classpath "$AJ" -d probe/out probe/src/T.kt 2>&1 | head -20
-          echo "A_exit=$?"
-          echo "=== B) 带 compose 插件 ==="
-          java -cp "kotlinc/lib/kotlin-compiler.jar" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
-            -no-stdlib -nowarn -jvm-target 11 \
-            -Xplugin=compose-plugin.jar \
-            -classpath "$AJ" -d probe/out2 probe/src/T.kt 2>&1 | head -30
-          echo "B_exit=$?"
-          echo "=== 产物 ==="
-          find probe -name '*.class'
+          try() {
+            echo "=== $1 ==="
+            java -cp "$2" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+              -no-stdlib -nowarn -jvm-target 11 -Xplugin="$3" \
+              -classpath "$AJ" -d "$4" p/src/T.kt 2>&1 | head -8
+            echo "--- exit=$? classes=$(find $4 -name '*.class' 2>/dev/null | wc -l)"
+          }
+          try "A) embeddable编译器 + embeddable插件" kc-emb.jar cp-emb.jar p/o1
+          if [ -s cp-plain.jar ]; then
+            try "B) embeddable编译器 + plain插件" kc-emb.jar cp-plain.jar p/o2
+          fi
