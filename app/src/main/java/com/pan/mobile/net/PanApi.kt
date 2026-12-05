@@ -96,16 +96,16 @@ object PanApi {
                 .toString()
         } else {
             url = Api.download
+            // 实测（2026-12）服务端强校验 FileName/Size/Etag，缺任一项返回
+            // 400「请输入 FileName/Size/Etag」；全部给对后回 code=0 + DownloadUrl。
+            // 必须用大写键名：小写 fileId/size/etag/s3keyFlag 会被服务端忽略。
             body = JSONObject()
                 .put("driveId", 0)
-                .put("etag", f.etag)
                 .put("fileId", f.fileId)
-                .put("size", f.size)
-                .put("fileSize", f.size)
-                .put("s3keyFlag", f.s3keyFlag)
-                .put("fileName", f.name)
-                .put("fileNameType", f.type)
-                .put("type", "download")
+                .put("FileName", f.name)
+                .put("Size", f.size)
+                .put("Etag", f.etag)
+                .put("S3KeyFlag", f.s3keyFlag)
                 .toString()
         }
         fun attempt(round: Int) {
@@ -150,6 +150,77 @@ object PanApi {
         if (link.startsWith("http://") || link.startsWith("https://")) return link
         if (link.startsWith("//")) return "https:" + link
         return null
+    }
+
+    // ==================== 下载流量 / 每日任务 ====================
+
+    /**
+     * 下载前流量预检（官方 /api/file/download/traffic/check）。
+     * body {"Fids":[fileId]} → data.balance（剩余字节）/ isTrafficExceeded。
+     */
+    fun trafficCheck(fileIds: List<Long>, cb: (balance: Long, exceeded: Boolean, err: String?) -> Unit) {
+        val arr = JSONArray()
+        fileIds.forEach { arr.put(it) }
+        val body = JSONObject().put("Fids", arr).toString()
+        ApiClient.post(Api.trafficCheck, body, true) { r ->
+            val d = r.json()
+            val data = d?.optJSONObject("data")
+            if (d == null || data == null) {
+                cb(0L, false, d?.optString("message", "") ?: (r.error ?: "流量查询失败"))
+                return@post
+            }
+            cb(
+                data.optLong("balance", data.optLong("originalRemainTraffic", 0L)),
+                data.optBoolean("isTrafficExceeded", false),
+                null
+            )
+        }
+    }
+
+    /** 每日任务（看广告领流量）单项 */
+    data class TaskAction(
+        val actionId: Int,
+        val targetCount: Int,
+        val progress: Int,
+        val status: Int,        // 0=进行中 2=已完成
+        val rewardBytes: Long
+    ) {
+        val done: Boolean get() = status == 2 || (targetCount > 0 && progress >= targetCount)
+    }
+
+    /**
+     * 每日任务列表：GET /api/task/list
+     * 返回按 actionId 倒序的 10 个「看广告」任务（前 5 个各 100MB 流量）。
+     */
+    fun taskList(cb: (actions: List<TaskAction>, groupName: String, err: String?) -> Unit) {
+        ApiClient.get(Api.taskList, true) { r ->
+            val d = r.json()
+            val data = d?.optJSONObject("data")
+            if (d == null || data == null) {
+                cb(emptyList(), "", d?.optString("message", "") ?: (r.error ?: "任务加载失败"))
+                return@get
+            }
+            val groupName = data.optJSONObject("group")?.optString("name", "") ?: ""
+            val arr = data.optJSONArray("actions")
+            val out = ArrayList<TaskAction>()
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val rw = o.optJSONArray("rewards")?.optJSONObject(0)
+                    out.add(
+                        TaskAction(
+                            actionId = o.optInt("action_id", 0),
+                            targetCount = o.optInt("target_count", 0),
+                            progress = o.optInt("progress", 0),
+                            status = o.optInt("status", 0),
+                            rewardBytes = rw?.optLong("reward_num", 0L) ?: 0L
+                        )
+                    )
+                }
+            }
+            out.sortByDescending { it.actionId }
+            cb(out, groupName, null)
+        }
     }
 
     // ==================== 新建 / 重命名 / 删除 / 移动 ====================

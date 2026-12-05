@@ -14,8 +14,8 @@ object Api {
     const val trash = "https://api.123pan.cn/a/api/file/trash"
     const val trashDeleteAll = "https://api.123pan.cn/a/api/file/trash_delete_all"
     const val trashDelete = "https://api.123pan.cn/a/api/file/delete"
-    // 取直链必须走 /b/ 前缀：/a/ 是老通道，实测对任何文件都回 5113「自用下载流量不足」（假报，
-    // 账号额度是满的）；/b/ 同一 body 同一 token 直接回 code=0 + DownloadUrl。
+    // 取直链走 /b/ 前缀（老 /a/ 通道会假报 5113）。body 必须带全
+    // FileName / Size / Etag / S3KeyFlag，缺任一项服务端会先回 400「请输入xxx」。
     const val download = "https://api.123pan.cn/b/api/file/download_info"
     const val batchDownload = "https://api.123pan.cn/b/api/file/batch_download_info"
     const val mkdir = "https://api.123pan.cn/b/api/file/upload_request"
@@ -24,6 +24,15 @@ object Api {
     const val s3Repare = "https://api.123pan.cn/b/api/file/s3_repare"
     const val s3Parts = "https://api.123pan.cn/b/api/file/s3_list_upload_parts"
     const val s3Auth = "https://api.123pan.cn/b/api/file/s3_upload_object/auth"
+
+    // ---- 下载流量 / 权益 ----
+    /** 下载前流量预检：{"Fids":[fileId]} → balance / isTrafficExceeded / isBlocked */
+    const val trafficCheck = "https://api.123pan.cn/api/file/download/traffic/check"
+    /** 账号权益清单（自用下载流量余额等） */
+    const val userBenefit = "https://api.123pan.cn/api/v2/user/benefit"
+
+    // ---- 每日任务（看广告领流量） ----
+    const val taskList = "https://api.123pan.cn/api/task/list"
 
     // ---- 用户 ----
     const val userInfo = "https://api.123pan.cn/b/api/user/info"
